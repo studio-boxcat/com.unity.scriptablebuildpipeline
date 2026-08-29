@@ -5,6 +5,7 @@ using UnityEditor.Build.Content;
 #endif
 using UnityEditor.Build.Pipeline.Interfaces;
 using UnityEditor.Build.Pipeline.Utilities;
+using UnityEngine;
 
 namespace UnityEditor.Build.Pipeline
 {
@@ -78,7 +79,8 @@ namespace UnityEditor.Build.Pipeline
             CustomAssets = new List<CustomContent>();
             AdditionalFiles = new Dictionary<string, List<ResourceFile>>();
 #endif
-
+            Dictionary<GUID, string> firstBundle = new();
+            Dictionary<GUID, string> firstPath = new();
             foreach (var bundleBuild in bundleBuilds)
             {
                 List<GUID> guids;
@@ -106,8 +108,26 @@ namespace UnityEditor.Build.Pipeline
 
                     // Add the guid to the bundle map
                     guids.Add(asset);
+
+
+
                     // Add the guid & address
-                    Addresses.Add(asset, address);
+                    if (!Addresses.ContainsKey(asset))
+                    {
+                        Addresses.Add(asset, address);
+                        firstBundle.Add(asset, bundleBuild.assetBundleName);
+                        firstPath.Add(asset, assetPath);
+                    }
+                       
+                    else
+                    {
+                        Debug.LogError(
+                            $"Duplicate asset detected!\n" +
+                            $"GUID: {asset}\n" +
+                            $"First: {firstPath[asset]}\n" +
+                            $"Second: {assetPath}\n" +
+                            $"Address: {address}");
+                    }
 
                     // Add the asset to the correct collection
                     if (status == ValidationMethods.Status.Asset)
